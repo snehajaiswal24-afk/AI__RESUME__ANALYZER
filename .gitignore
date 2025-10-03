@@ -1,0 +1,10 @@
+# Ignore uploads folder
+uploads/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
+# Ignore virtual environment (agar banaya ho to)
+venv/
+env/
