@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Resume Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: linear-gradient(135deg, #fce4ec, #e0f7fa);
+}
+.container {
+    background: rgba(255,255,255,0.95);
+    margin: 50px 0;
+    padding: 40px;
+    border-radius: 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    width: 750px;
+}
+h1 { text-align: center; font-size: 3rem; color: #333; }
+p.hero-text { text-align: center; font-size: 1.2rem; color: #555; margin-bottom: 30px; }
+form { text-align: center; margin-bottom: 30px; }
+input[type=file] {
+    padding: 14px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    margin-bottom: 20px;
+    font-size: 1rem;
+}
+button {
+    background: linear-gradient(45deg, #81d4fa, #ce93d8);
+    color: #fff;
+    border: none;
+    padding: 15px 35px;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+button:hover { transform: scale(1.05) rotate(-2deg); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+.motivation { text-align: center; font-size: 1.3rem; font-weight: 600; margin-bottom: 20px; color: #222; }
+.result-card {
+    background: linear-gradient(135deg, #b2dfdb, #ffe082);
+    padding: 25px;
+    border-radius: 20px;
+    margin-top: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+.badge { display: inline-block; padding: 6px 14px; margin: 5px; border-radius: 15px; background: rgba(255,255,255,0.5); color: #333; font-weight: 500; }
+.missing { background: rgba(255,100,100,0.3); color: #800; }
+canvas { margin-top: 25px; background: #ffffffcc; border-radius: 15px; padding: 15px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>AI Resume Analyzer</h1>
+    <p class="hero-text">Turn your resume into a superpower 💼✨ Upload & get instant AI feedback!</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".pdf,.txt" required><br>
+        <button type="submit">Upload & Analyze</button>
+    </form>
+
+    {% if result %}
+    <div class="motivation" id="motivation-text">{{ result.motivation }}</div>
+
+    <div class="result-card">
+        <h3>Analysis Result:</h3>
+        <p><b>Skills Found:</b> 
+            {% for skill in result.skills_found %}<span class="badge">{{ skill }}</span>{% endfor %}
+            {% for skill in result.skills_missing %}<span class="badge missing">{{ skill }}</span>{% endfor %}
+        </p>
+        <p><b>Education Found:</b> 
+            {% for edu in result.education_found %}<span class="badge">{{ edu }}</span>{% endfor %}
+            {% for edu in result.education_missing %}<span class="badge missing">{{ edu }}</span>{% endfor %}
+        </p>
+        <p><b>Experience Found:</b> 
+            {% for exp in result.experience_found %}<span class="badge">{{ exp }}</span>{% endfor %}
+            {% for exp in result.experience_missing %}<span class="badge missing">{{ exp }}</span>{% endfor %}
+        </p>
+        <p><b>Score:</b> {{ result.score }}%</p>
+        <p><b>Status:</b> {{ result.status }}</p>
+
+        <canvas id="myChart" width="400" height="200"></canvas>
+    </div>
+
+    <script>
+    // Chart.js
+    const ctx = document.getElementById('myChart').getContext('2d');
+    const myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Skills', 'Education', 'Experience'],
+            datasets: [{
+                label: 'Found',
+                data: [
+                    {{ result.skills_found|length }},
+                    {{ result.education_found|length }},
+                    {{ result.experience_found|length }}
+                ],
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(255, 206, 86, 0.7)'
+                ]
+            },{
+                label: 'Missing',
+                data: [
+                    {{ result.skills_missing|length }},
+                    {{ result.education_missing|length }},
+                    {{ result.experience_missing|length }}
+                ],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.5)',
+                    'rgba(255, 159, 64, 0.5)',
+                    'rgba(153, 102, 255, 0.5)'
+                ]
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, precision:0 } } }
+    });
+
+    // Voice for motivational message (plain)
+    const motivation = document.getElementById('motivation-text').innerText;
+    if (motivation) {
+        const msg = new SpeechSynthesisUtterance();
+        msg.text = motivation;
+        msg.lang = 'en-US';
+        msg.rate = 1;
+        msg.pitch = 1;
+        window.speechSynthesis.speak(msg);
+    }
+    </script>
+    {% endif %}
+</div>
+</body>
+</html>
